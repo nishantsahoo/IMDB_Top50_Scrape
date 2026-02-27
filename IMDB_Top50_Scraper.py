@@ -14,17 +14,18 @@ if input_year > current_year:
 else:
     for year in tqdm(range(input_year, current_year+1)):
         sys.stdout = open(os.path.join(dataset_location,"IMDB_Top50_" + str(year) + '.txt'), 'w+')
-        url = "http://www.imdb.com/search/title?release_date=" + str(year) + "," + str(year) + "&title_type=feature"
-        response = requests.get(url,headers=headers)
+        url = f"https://www.imdb.com/search/title?release_date={year},{year}&title_type=feature&count=50"
+        my_headers = {
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36'
+}
+        response = requests.get(url,headers=my_headers)
         soup = BeautifulSoup(response.text, "html.parser")
-        article = soup.find('div', attrs={'class': 'article'}).find('h1')
-        print (article.contents[0] + ': ')
-        lister_list_contents = soup.find('div', attrs={'class': 'lister-list'})
+        article = soup.find('ul', attrs={'class': 'ipc-metadata-list'}).find('h3')
+        lister_list_contents = soup.find('li', attrs={'class': 'ipc-metadata-list-summary-item'})
         i = 1
-        movieList = soup.findAll('div', attrs={'class': 'lister-item mode-advanced'})
+        movieList = soup.find_all('li', attrs={'class': 'ipc-metadata-list-summary-item'})
         for div_item in tqdm(movieList):
-            div = div_item.find('div', attrs={'class': 'lister-item-content'})
-            print (str(i) + '.',)
-            header = div.findChildren('h3', attrs={'class': 'lister-item-header'})
-            print ('Movie: ' + str((header[0].findChildren('a'))[0].contents[0].encode('utf-8').decode('ascii', 'ignore')))
+
+            header = div_item.find_all('h3', attrs={'class': 'ipc-title__text'})
+            print ('Movie: ' + str(header[0].text))
             i += 1
